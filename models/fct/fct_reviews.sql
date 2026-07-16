@@ -1,13 +1,20 @@
 {{
     config(
         materialized='incremental',
+        incremental_strategy='merge',
         unique_key='review_key',
         on_schema_change='fail'
     )
 }}
 
 with src_reviews as(
-    select * from {{ ref('src_reviews') }}
+    select
+        listing_id,
+        date as review_date,
+        comments as review_text,
+        sentiment as review_sentiment,
+        reviewer_name
+    from {{source('airbnb', 'reviews') }}
 )
 
 select
